@@ -42,3 +42,41 @@
   20 done, 0 failed, 14.5/min, ~2 min left
   40 done, 0 failed, 16.5/min, ~0 min left
 [fix] finished: 43 calls, 0 unparsed
+
+===== 2026. 11. 29. 오후 7:57:10 제미나이 매일 실행 =====
+[base] 40 calls to run (149 already done)
+
+===== 2026. 11. 30. 오후 10:11:46 제미나이 매일 실행 =====
+[base] 40 calls to run (149 already done)
+  제미나이 하루 한도: GenerateRequestsPerDayPerProjectPerModel-FreeTier
+  제미나이 하루 한도 도달: 여기서 멈춤 (내일 다시 실행하면 이어서 함)
+  제미나이 하루 한도 도달: 여기서 멈춤 (내일 다시 실행하면 이어서 함)
+[base] finished: 10 calls, 0 unparsed
+[fix] 81 calls to run (81 already done)
+  제미나이 하루 한도: GenerateRequestsPerDayPerProjectPerModel-FreeTier
+  제미나이 하루 한도 도달: 여기서 멈춤 (내일 다시 실행하면 이어서 함)
+  제미나이 하루 한도: GenerateRequestsPerDayPerProjectPerModel-FreeTier
+  제미나이 하루 한도 도달: 여기서 멈춤 (내일 다시 실행하면 이어서 함)
+[fix] finished: 0 calls, 0 unparsed
+[base] 0 calls to run (159 already done)
+[base] finished: 0 calls, 0 unparsed
+[fix] 0 calls to run (81 already done)
+[fix] finished: 0 calls, 0 unparsed
+
+===== 2026. 12. 2. 오전 12:54:53 제미나이 매일 실행 =====
+[base] 30 calls to run (159 already done)
+  제미나이 하루 한도: GenerateRequestsPerDayPerProjectPerModel-FreeTier
+  제미나이 하루 한도 도달: 여기서 멈춤 (내일 다시 실행하면 이어서 함)
+  제미나이 하루 한도: GenerateRequestsPerDayPerProjectPerModel-FreeTier
+  제미나이 하루 한도 도달: 여기서 멈춤 (내일 다시 실행하면 이어서 함)
+[base] finished: 0 calls, 0 unparsed
+[fix] 81 calls to run (81 already done)
+  제미나이 하루 한도: GenerateRequestsPerDayPerProjectPerModel-FreeTier
+  제미나이 하루 한도 도달: 여기서 멈춤 (내일 다시 실행하면 이어서 함)
+  제미나이 하루 한도: GenerateRequestsPerDayPerProjectPerModel-FreeTier
+  제미나이 하루 한도 도달: 여기서 멈춤 (내일 다시 실행하면 이어서 함)
+[fix] finished: 0 calls, 0 unparsed
+[base] 0 calls to run (159 already done)
+[base] finished: 0 calls, 0 unparsed
+[fix] 0 calls to run (81 already done)
+[fix] finished: 0 calls, 0 unparsed
