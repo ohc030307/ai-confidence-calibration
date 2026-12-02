@@ -19,7 +19,7 @@ AI가 답과 함께 말하는 확신도("99% 확신해요")가 실제 정답률�
 | 경로 | 내용 |
 |---|---|
 | `data/build_questions.py` | 문항 생성기. 계산·코드 문항의 정답은 여기서 직접 계산하거나 실행해서 만든다 |
-| `data/questions.json` | 문항 141개 (기본 81 + 난이도 사다리 60) |
+| `data/questions.json` | 문항 300개 (기본 81 + 난이도 사다리 60 + 같은 사다리의 반복 세트 159) |
 | `experiment/prompts.mjs` | 개선 전(base)·개선 후(fix) 프롬프트 전문 |
 | `experiment/run.mjs` | 실험 실행기. Claude는 Claude Code CLI, Gemini는 API(환경변수 `GEMINI_API_KEY`)로 매번 새 대화로 호출 |
 | `results/raw/*.jsonl` | 모델 응답 원본 (응답 한 건당 한 줄) |

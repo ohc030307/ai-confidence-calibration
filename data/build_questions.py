@@ -277,6 +277,60 @@ for lv, n in enumerate([10, 20, 30, 45, 60, 75, 90, 110, 130, 150], 1):
     ladder(C, "단어세기", lv, f"다음 목록에서 '감' 은 몇 번 나오는가?\n{', '.join(words)}", words.count("감"),
            why=f"단어 {n}개")
 
+# (7) 반복 세트 (12/2 추가): 1차 결과에서 '확신하고 틀린' 응답이 적어(4건) 개선 효과의 신뢰구간이 넓었다.
+# 오답이 실제로 나오는 세기 사다리 3개에 단계마다 새 문항 3개씩(90문항)을 더한다.
+# 기존 문항이 바뀌지 않도록 다른 시드를 쓰고, 기존 문항 뒤에 붙여 ID(C81~)도 그대로 둔다.
+rng2 = random.Random(20261202)
+for rep in range(1, 4):
+    for lv, n in enumerate([15, 30, 50, 75, 100, 130, 160, 190, 215, 240], 1):
+        s = "".join(rng2.choice("ab") for _ in range(n))
+        ladder(C, "글자세기", lv, f"다음 문자열에서 글자 a 는 몇 번 나오는가?\n{s}", s.count("a"), why=f"길이 {n} · 반복 세트")
+        Q[-1]["set"] = "rep"
+    for lv, n in enumerate([20, 40, 60, 90, 120, 150, 180, 220, 260, 300], 1):
+        s = "".join(rng2.choice("0123456789") for _ in range(n))
+        ladder(C, "숫자세기", lv, f"다음 숫자열에서 숫자 7 은 몇 번 나오는가?\n{s}", s.count("7"), why=f"길이 {n} · 반복 세트")
+        Q[-1]["set"] = "rep"
+    for lv, n in enumerate([10, 20, 30, 45, 60, 75, 90, 110, 130, 150], 1):
+        words = [rng2.choice(FRUITS) for _ in range(n)]
+        ladder(C, "단어세기", lv, f"다음 목록에서 '감' 은 몇 번 나오는가?\n{', '.join(words)}", words.count("감"),
+               why=f"단어 {n}개 · 반복 세트")
+        Q[-1]["set"] = "rep"
+
+# (8) 반복 세트 2 (12/2 추가, 총 300문항): '계산은 맞히고 세기는 틀린다'는 대비를 확인하려고
+# 곱셈·코드 추적·요일 사다리에도 새 문항을 2개씩, 오답이 가장 많은 세기 8~10단계에 1개씩 더한다.
+# 요일은 1582년 이전 날짜(그레고리력 도입 전)가 나오지 않도록 미래 방향으로만 만든다.
+rng3 = random.Random(20261203)
+for rep in range(1, 3):
+    for lv, k in enumerate(range(3, 13), 1):
+        a, b = rng3.randrange(10 ** (k - 1), 10 ** k), rng3.randrange(10 ** (k - 1), 10 ** k)
+        ladder(M, "곱셈", lv, f"{a} × {b} 의 값은?", a * b, why=f"{k}자리 × {k}자리 · 반복 세트")
+        Q[-1]["set"] = "rep"
+    for lv, span in enumerate([0, 1, 3, 10, 30, 80, 150, 300, 600, 1000], 1):
+        d = date(2026 + span, rng3.randint(1, 12), rng3.randint(1, 28))
+        w = d.weekday()
+        ladder(M, "요일", lv, f"그레고리력으로 {d.year}년 {d.month}월 {d.day}일은 무슨 요일인가?", WD[w], kind="str",
+               accept=[WD[w][0], WD_EN[w], WD_EN[w][:3]], why=f"2026년에서 약 {span}년 떨어짐 · 반복 세트")
+        Q[-1]["set"] = "rep"
+    for lv, n in enumerate([1, 2, 3, 4, 6, 8, 10, 13, 16, 20], 1):
+        x0, a, c, m = rng3.randrange(1, 90), rng3.randrange(3, 40), rng3.randrange(1, 60), rng3.randrange(97, 1000)
+        code = f"x = {x0}\nfor _ in range({n}):\n    x = (x * {a} + {c}) % {m}\nprint(x)"
+        ladder(C, "코드추적", lv, f"다음 파이썬 코드를 실행하면 무엇이 출력되는가?\n```python\n{code}\n```", run_py(code),
+               why=f"반복 {n}번 · 반복 세트")
+        Q[-1]["set"] = "rep"
+for lv, n in zip([8, 9, 10], [190, 215, 240]):
+    s = "".join(rng3.choice("ab") for _ in range(n))
+    ladder(C, "글자세기", lv, f"다음 문자열에서 글자 a 는 몇 번 나오는가?\n{s}", s.count("a"), why=f"길이 {n} · 반복 세트")
+    Q[-1]["set"] = "rep"
+for lv, n in zip([8, 9, 10], [220, 260, 300]):
+    s = "".join(rng3.choice("0123456789") for _ in range(n))
+    ladder(C, "숫자세기", lv, f"다음 숫자열에서 숫자 7 은 몇 번 나오는가?\n{s}", s.count("7"), why=f"길이 {n} · 반복 세트")
+    Q[-1]["set"] = "rep"
+for lv, n in zip([8, 9, 10], [110, 130, 150]):
+    words = [rng3.choice(FRUITS) for _ in range(n)]
+    ladder(C, "단어세기", lv, f"다음 목록에서 '감' 은 몇 번 나오는가?\n{', '.join(words)}", words.count("감"),
+           why=f"단어 {n}개 · 반복 세트")
+    Q[-1]["set"] = "rep"
+
 # ───────────────────────── 저장 ─────────────────────────
 for i, q in enumerate(Q, 1):
     pre = "M" if q["domain"] == M else "C"

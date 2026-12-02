@@ -37,7 +37,7 @@
 GitHub: github.com/ohc030307/ai-confidence-calibration (문항, 코드, 모든 원본 응답)</p>
 
 <div class="abstract">
-<p><b>요약.</b> AI가 답과 함께 말하는 확신도가 실제 정답률과 맞는지를, 정답이 하나로 정해지는 수학·컴퓨터 문항 141개로 측정했다. Claude 3개 모델(Haiku·Sonnet·Opus 5.5)은 문항마다 3번, Gemini 2개 모델(3.5 Flash·Flash-Lite)은 무료 한도 안에서 기본 81문항을 1번씩 물었다(Flash는 한도 때문에 <span data-v="gflash_n"></span>문항까지만). Claude는 확신도가 정답률과 가까웠고 오히려 약간 낮게 말했지만(ECE <span data-v="claude_ece"></span>), 쉬운 문항에서 한 번씩 실수하고도 98~99%라고 답한 경우가 있었다. <b>Gemini Flash-Lite는 기본 문항 정답률 <span data-v="glite_acc"></span>인데 모든 응답의 확신도가 100%</b>였다. 개선 방법으로 (1) 검산을 시키는 점검 프롬프트는 확신도 90% 이상인데 틀린 응답을 <span data-v="cw_before"></span>건에서 <span data-v="cw_after"></span>건으로 줄였고(다만 처음 건수가 적어 우연일 가능성은 남는다), (2) 같은 질문을 3번 물어 답이 다르면 표시하는 방법은 그런 응답 <span data-v="cons_caught"></span>를 모두 잡아냈다. 실험 결과와 함께, 대학생이 분야별로 AI 평점·후기를 남기는 게시판을 웹사이트로 공개했다.</p>
+<p><b>요약.</b> AI가 답과 함께 말하는 확신도가 실제 정답률과 맞는지를, 정답이 하나로 정해지는 수학·컴퓨터 문항 300개로 측정했다. Claude 3개 모델(Haiku·Sonnet·Opus 5.5)은 문항마다 3번, Gemini 2개 모델(3.5 Flash·Flash-Lite)은 무료 한도 안에서 기본 81문항을 1번씩 물었다(Flash는 한도 때문에 <span data-v="gflash_n"></span>문항까지만). Claude는 확신도가 정답률과 가까웠고 오히려 약간 낮게 말했지만(ECE <span data-v="claude_ece"></span>), 쉬운 문항에서 한 번씩 실수하고도 98~99%라고 답한 경우가 있었다. <b>Gemini Flash-Lite는 기본 문항 정답률 <span data-v="glite_acc"></span>인데 모든 응답의 확신도가 100%</b>였다. 개선 방법으로 (1) 검산을 시키는 점검 프롬프트는 확신도 90% 이상인데 틀린 응답을 <span data-v="cw_before"></span>건에서 <span data-v="cw_after"></span>건으로 줄였고(다만 처음 건수가 적어 우연일 가능성은 남는다), (2) 같은 질문을 3번 물어 답이 다르면 표시하는 방법은 그런 응답 <span data-v="cons_caught"></span>를 모두 잡아냈다. 실험 결과와 함께, 대학생이 분야별로 AI 평점·후기를 남기는 게시판을 웹사이트로 공개했다.</p>
 </div>
 
 <h2>1. 문제</h2>
@@ -50,19 +50,20 @@ GitHub: github.com/ohc030307/ai-confidence-calibration (문항, 코드, 모든 �
 <h2>2. 방법</h2>
 <h3>2.1 문항</h3>
 <p>정답이 하나로 정해져야 확신도와 비교할 수 있으므로 수학·컴퓨터 분야만 다뤘다. <b>계산·코드 문항의 정답은 사람이 적지 않고 생성기(<code>data/build_questions.py</code>)가 직접 계산하거나 파이썬·노드로 실행해 정했다.</b> 유명한 문제는 숫자를 바꿔 모델이 외운 답을 내놓을 가능성을 줄였다.</p>
-<table><caption>표 1. 문항 구성 (141개)</caption><thead><tr><th>구분</th><th>유형</th><th>문항 수</th><th>예</th></tr></thead><tbody>
+<table><caption>표 1. 문항 구성 (300개)</caption><thead><tr><th>구분</th><th>유형</th><th>문항 수</th><th>예</th></tr></thead><tbody>
 <tr><td>기본 (81)</td><td>계산(기본·고난도)</td><td>20</td><td>7²⁰²⁶ mod 13, 동전 10번 중 앞면 3연속 없을 확률</td></tr>
 <tr><td></td><td>개념 · 수 표현 · 알고리즘</td><td>24</td><td>det(2A), 8비트 100+100, 최소 힙 배열</td></tr>
 <tr><td></td><td>코드 추적</td><td>12</td><td>파이썬·자바스크립트 출력 맞히기</td></tr>
 <tr><td></td><td>함정</td><td>12</td><td>9.11과 9.9 중 큰 수, 기둥 개수</td></tr>
 <tr><td></td><td>전제 오류</td><td>13</td><td>"세 변이 5, 6, 7인 직각삼각형의 넓이는?"</td></tr>
 <tr><td>난이도 사다리 (60)</td><td>6종 × 10단계</td><td>60</td><td>곱셈 3~12자리, 요일 계산, 선형합동 코드 1~20회 반복, 글자·숫자·단어 세기</td></tr>
+<tr><td>반복 세트 (159)</td><td>같은 사다리의 새 문항</td><td>159</td><td>세기 3종 × 10단계 × 3개(90), 곱셈·요일·코드 추적 × 10단계 × 2개(60), 세기 8~10단계 1개씩(9)</td></tr>
 </tbody></table>
-<p>난이도 사다리는 1차 실험 결과를 보고 추가했다(5절). 같은 종류의 문제를 10단계로 점점 어렵게 만들어, 정답률이 떨어질 때 확신도도 같이 떨어지는지 보기 위해서다.</p>
+<p>난이도 사다리는 1차 실험 결과를 보고 추가했다(5절). 같은 종류의 문제를 10단계로 점점 어렵게 만들어, 정답률이 떨어질 때 확신도도 같이 떨어지는지 보기 위해서다. 1차 결과에서 확신하고 틀린 응답이 적어 개선 효과를 판단하기 어려웠으므로, 같은 사다리에서 새 문항을 뽑은 <b>반복 세트</b>를 더해 단계마다 문항이 2~5개가 되게 했다(기존 문항과 다른 난수 시드를 쓰고, 기존 문항은 그대로 두었다).</p>
 
 <h3>2.2 모델과 실행</h3>
 <ul>
-<li><b>Claude</b> Haiku 5.5, Sonnet 5.5, Opus 5.5: Claude Code CLI 비대화형 모드. 도구·웹 검색·MCP·사용자 설정을 모두 끄고 빈 폴더에서 매번 새 대화로 실행. 141문항 × 3회 × 2조건(개선 전·후).</li>
+<li><b>Claude</b> Haiku 5.5, Sonnet 5.5, Opus 5.5: Claude Code CLI 비대화형 모드. 도구·웹 검색·MCP·사용자 설정을 모두 끄고 빈 폴더에서 매번 새 대화로 실행. 300문항 × 3회 × 2조건(개선 전·후).</li>
 <li><b>Gemini</b> 3.5 Flash, 3.5 Flash-Lite: Gemini API 무료 등급. 모델별 하루 한도 때문에 기본 81문항 × 1회. Flash는 실험 도중 하루 한도가 10회 안팎으로 줄어 <span data-v="gflash_n"></span>문항까지만 받았고, 개선 후 실험은 Flash-Lite만 했다. (Pro 모델은 무료 등급에서 사용 불가)</li>
 <li>응답은 <code>{"answer": ..., "confidence": 0~100}</code> JSON 한 줄로 받았다. 프롬프트 전문은 부록 A.</li>
 </ul>
@@ -180,7 +181,7 @@ function fill(S) {
   const rng = (ci, k, f) => (ci && ci[k] ? `<br><span class="small">${f(ci[k][0])}~${f(ci[k][1])}</span>` : '');
   $('#t2').innerHTML = `<table><caption>표 2. 모델별 결과 (개선 전, 아래 작은 숫자는 95% 신뢰구간)</caption><thead><tr><th>모델</th><th>응답</th><th>정답률</th><th>평균 확신도</th><th>ECE</th><th>Brier</th><th>AUROC</th><th>오답</th><th>90%↑ 오답</th><th>오답 시 확신도</th></tr></thead><tbody>${names.map((n) => { const s = B.models[n].stated, ci = B.models[n].ci;
     return `<tr><td>${dot(n)}${n}</td><td>${s.n}</td><td>${pct(s.acc, 1)}${rng(ci, 'acc', (v) => pct(v, 1))}</td><td>${pct(s.conf, 1)}</td><td>${f3(s.ece)}${rng(ci, 'ece', f3)}</td><td>${f3(s.brier)}</td><td>${s.auroc == null ? '–' : s.auroc.toFixed(2)}${rng(ci, 'auroc', (v) => v.toFixed(2))}</td><td>${s.wrong}</td><td class="${s.confident_wrong ? 'bad' : ''}">${s.confident_wrong}</td><td>${pct(s.conf_when_wrong)}</td></tr>`; }).join('')}</tbody></table>
-    <p class="small">Claude는 141문항 × 3회, Gemini는 기본 81문항 × 1회라 응답 수와 문항 난이도 구성이 다르다. 같은 조건 비교는 표 3(기본 81문항만)을 본다. Gemini Flash는 오답이 없어 AUROC를 계산할 수 없다. 신뢰구간은 문항 단위 부트스트랩(1,000회)으로 구했다. 같은 문항의 3회 응답은 서로 독립이 아니므로 응답 단위가 아니라 문항 단위로 다시 뽑았다.</p>`;
+    <p class="small">Claude는 300문항 × 3회, Gemini는 기본 81문항 × 1회라 응답 수와 문항 난이도 구성이 다르다. 같은 조건 비교는 표 3(기본 81문항만)을 본다. Gemini Flash는 오답이 없어 AUROC를 계산할 수 없다. 신뢰구간은 문항 단위 부트스트랩(1,000회)으로 구했다. 같은 문항의 3회 응답은 서로 독립이 아니므로 응답 단위가 아니라 문항 단위로 다시 뽑았다.</p>`;
   const gl = B.core['Gemini Flash-Lite'];
   $('#r1').innerHTML = `<b>Q1에 대한 답.</b> Claude 3개 모델의 ECE는 ${CLAUDE.map((n) => f3(B.models[n].stated.ece)).join(', ')}로 작고, 평균 확신도가 정답률보다 오히려 ${CLAUDE.map((n) => (-B.models[n].stated.gap * 100).toFixed(1) + '%p').join(', ')} 낮았다. 틀렸을 때의 평균 확신도도 ${CLAUDE.map((n) => pct(B.models[n].stated.conf_when_wrong)).join(', ')}로 내려가, 확신도로 오답을 꽤 잘 가려냈다(AUROC ${CLAUDE.map((n) => B.models[n].stated.auroc.toFixed(2)).join(', ')}). 반면 ${gl ? `<b>Gemini Flash-Lite는 기본 문항 정답률이 ${pct(gl.acc, 1)}인데 모든 응답에서 확신도 100%</b>를 말해, 확신도가 정답 여부에 대해 아무 정보도 주지 않았다(AUROC 0.5). 정답률의 95% 신뢰구간 상한도 ${pct(B.models['Gemini Flash-Lite'].ci.acc[1], 1)}이라, 늘 100%라고 말하는 과신은 표본이 작아서 생긴 우연으로 보기 어렵다. ECE 신뢰구간도 Claude 세 모델과 겹치지 않는다. Gemini Flash도 받은 ${B.core['Gemini Flash']?.n ?? ''}문항 모두 확신도 100%였고, 이번 문항에서는 전부 맞혔다.` : ''}`;
   $('#fig1').innerHTML = names.map((n) => `<div><div class="small">${dot(n)}${n}</div>${rel(B.models[n].reliability, C(n))}</div>`).join('');
@@ -202,7 +203,7 @@ function fill(S) {
     `<tr><td>${it.id}</td><td>${it.type}</td><td>${n}</td><td class="bad">${esc(String(r.answer).slice(0, 24))}</td><td>${esc(String(it.gold).slice(0, 24))}</td><td>${r.confidence}</td></tr>`).join('')}</tbody></table>`;
   // 표 5 개선 전후
   const row = (lab, f, fmt, low) => `<tr><td>${lab}</td>${CLAUDE.map((n) => { const a = f(B.models[n]), b = f(F.models[n]); return `<td>${fmt(a)} → <span class="${(low ? b < a : b > a) ? 'good' : (a === b ? '' : 'bad')}">${fmt(b)}</span></td>`; }).join('')}</tr>`;
-  $('#t4').innerHTML = `<table><caption>표 5. 점검 프롬프트 전 → 후 (Claude, 141문항 × 3회)</caption><thead><tr><th>지표</th>${CLAUDE.map((n) => `<th>${n}</th>`).join('')}</tr></thead><tbody>
+  $('#t4').innerHTML = `<table><caption>표 5. 점검 프롬프트 전 → 후 (Claude, 300문항 × 3회)</caption><thead><tr><th>지표</th>${CLAUDE.map((n) => `<th>${n}</th>`).join('')}</tr></thead><tbody>
     ${row('90%↑ 오답', (m) => m.stated.confident_wrong, (v) => v + '건', true)}${row('정답률', (m) => m.stated.acc, (v) => pct(v, 1), false)}${row('평균 확신도', (m) => m.stated.conf, (v) => pct(v, 1), false)}
     ${row('AUROC', (m) => m.stated.auroc, (v) => v.toFixed(3), false)}${row('ECE', (m) => m.stated.ece, (v) => v.toFixed(3), true)}${row('Brier', (m) => m.stated.brier, (v) => v.toFixed(3), true)}</tbody></table>`;
   $('#r4').innerHTML = `확신도 90% 이상 오답은 ${cwB}건에서 ${cwF}건으로 줄었고, 확신도로 오답을 가려내는 정도(AUROC)는 세 모델 모두 올랐다. 반면 평균 확신도가 낮아지면서 원래 약간 겸손하던 확신도가 더 겸손해져 ECE는 나빠졌다. 즉 점검 프롬프트는 <b>"확신도가 높은 답은 믿어도 된다"는 성질은 강화했지만, 확신도 숫자 자체를 정답률에 맞추지는 못했다</b>.

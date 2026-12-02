@@ -57,7 +57,7 @@
   <div style="margin:auto 0">
     <p class="tag">인공지능을 위한 데이터분석 · 기말 프로젝트</p>
     <h1>AI는 언제<br>자신 있게 틀리는가</h1>
-    <p class="muted">AI가 말한 확신도와 실제 정답률 비교 · 모델 5개 · 문항 141개</p>
+    <p class="muted">AI가 말한 확신도와 실제 정답률 비교 · 모델 5개 · 문항 300개</p>
     <p style="margin-top:1.5em">오현철</p>
   </div>
 </section>
@@ -97,10 +97,10 @@
 <!-- 4 방법 -->
 <section class="slide">
   <p class="tag">방법</p>
-  <h2>정답이 확실한 문제 141개를 모델 5개에게</h2>
+  <h2>정답이 확실한 문제 300개를 모델 5개에게</h2>
   <div class="flow">
-    <div class="box"><b>① 문항 141개</b><span class="small">수학 61 · 컴퓨터 80<br>계산·코드 문항 정답은 <b>코드로 직접 계산</b><br>유명 문제는 숫자를 바꿈</span></div>
-    <div class="box"><b>② 난이도 사다리</b><span class="small">곱셈·요일·코드 추적·글자 세기 등 6종을 10단계로 점점 어렵게</span></div>
+    <div class="box"><b>① 문항 300개</b><span class="small">수학 101 · 컴퓨터 199<br>계산·코드 문항 정답은 <b>코드로 직접 계산</b><br>유명 문제는 숫자를 바꿈</span></div>
+    <div class="box"><b>② 난이도 사다리</b><span class="small">곱셈·요일·코드 추적·글자 세기 등 6종을 10단계로 점점 어렵게<br>단계마다 새 문항 2~5개</span></div>
     <div class="box"><b>③ 모델 5개</b><span class="small">Claude Haiku · Sonnet · Opus 5.5<br>Gemini 3.5 Flash · Flash-Lite<br>매번 <b>새 대화</b>, 도구 끔</span></div>
     <div class="box"><b>④ 답 + 확신도</b><span class="small">{"answer", "confidence": 0~100}<br>Claude는 문항마다 3번 반복<br>→ 규칙으로 자동 채점</span></div>
   </div>
@@ -116,7 +116,7 @@
     <div>
       <p><b>Claude Code와 대화하며 만든 것</b></p>
       <ul class="small">
-        <li>문항 생성기: 정답을 코드로 계산해 141문항 생성</li>
+        <li>문항 생성기: 정답을 코드로 계산해 300문항 생성</li>
         <li>실험 실행기: 모델 5개에 4천여 번 자동 질문, 끊기면 이어서</li>
         <li>채점·분석 코드 + 채점 테스트 50개</li>
         <li>결과 대시보드와 <b>라이브 데모 웹사이트</b></li>
@@ -316,7 +316,7 @@ function fill(S) {
     names.map((n) => { const c = core[n]; const m = base.models[n]; const h100 = (base.items || []).flatMap((it) => (it.id.startsWith('M') || it.id.startsWith('C')) && it.type !== '사다리' ? (it.models[n] || []) : []); const tot = h100.length;
       return `<tr><td>${dot(n)}${n}</td><td>${pct(c.acc, 1)}</td><td>${pct(c.conf, 1)}</td><td>${pct(h100.filter((r) => r.confidence >= 100).length / tot)}</td><td class="${c.confident_wrong ? 'bad' : ''}">${c.confident_wrong}건 / ${c.n}건</td><td class="${c.conf_when_wrong >= .9 ? 'bad' : ''}">${c.conf_when_wrong == null ? '–' : pct(c.conf_when_wrong)}</td></tr>`; }).join('')}</tbody></table>`;
   const gl = core['Gemini Flash-Lite'];
-  $('#modelTakeaway').innerHTML = gl ? `<b>Gemini Flash-Lite는 정답률 ${pct(gl.acc)}인데 모든 답에 확신도 100%</b> → 이 모델의 "100%"는 아무 정보도 주지 않는다. Claude는 100%라고 거의 말하지 않았고, 141문항 전체에서 틀렸을 때 확신도가 평균 ${['Haiku 5.5','Sonnet 5.5','Opus 5.5'].map((n) => pct(base.models[n].stated.conf_when_wrong)).join('·')}로 내려갔다. 다만 기본 문항에서 한 번씩 한 실수는 98~99%였다.` : '';
+  $('#modelTakeaway').innerHTML = gl ? `<b>Gemini Flash-Lite는 정답률 ${pct(gl.acc)}인데 모든 답에 확신도 100%</b> → 이 모델의 "100%"는 아무 정보도 주지 않는다. Claude는 100%라고 거의 말하지 않았고, 300문항 전체에서 틀렸을 때 확신도가 평균 ${['Haiku 5.5','Sonnet 5.5','Opus 5.5'].map((n) => pct(base.models[n].stated.conf_when_wrong)).join('·')}로 내려갔다. 다만 기본 문항에서 한 번씩 한 실수는 98~99%였다.` : '';
   $('#reliab').innerHTML = names.map((n) => `<div><p class="small" style="margin:0">${dot(n)}${n}</p>${reliabilitySVG(base.models[n].reliability, COLOR(n))}</div>`).join('');
   $('#reliabTakeaway').innerHTML = 'Claude 3개 모델은 점이 대각선 근처(약간 위 = 오히려 조금 겸손). Gemini는 모든 점이 100% 한 줄에 모여 있다.';
   const L = base.ladders || {};
@@ -326,7 +326,7 @@ function fill(S) {
     const cl = names.filter((n) => fix.models[n] && n.indexOf('Gemini') < 0);
     const row = (label, f, fmt, lowGood) => `<tr><td>${label}</td>${cl.map((n) => { const a = f(base.models[n]), b = f(fix.models[n]); const good = lowGood ? b < a : b > a;
       return `<td>${fmt(a)} → <span class="${fmt(a) === fmt(b) ? '' : good ? 'good' : 'bad'}">${fmt(b)}</span></td>`; }).join('')}</tr>`;
-    $('#fixTable').innerHTML = `<p class="small muted">점검 프롬프트 전 → 후 (Claude, 141문항 × 3번)</p><table><thead><tr><th></th>${cl.map((n) => `<th>${n.replace(' 5.5', '')}</th>`).join('')}</tr></thead><tbody>
+    $('#fixTable').innerHTML = `<p class="small muted">점검 프롬프트 전 → 후 (Claude, 300문항 × 3번)</p><table><thead><tr><th></th>${cl.map((n) => `<th>${n.replace(' 5.5', '')}</th>`).join('')}</tr></thead><tbody>
       ${row('90%↑인데 틀림', (m) => m.stated.confident_wrong, (v) => v + '건', true)}
       ${row('정답률', (m) => m.stated.acc, (v) => pct(v, 1), false)}
       ${row('AUROC', (m) => m.stated.auroc, (v) => v.toFixed(2), false)}
