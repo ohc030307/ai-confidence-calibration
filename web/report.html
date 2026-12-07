@@ -37,7 +37,7 @@
 GitHub: github.com/ohc030307/ai-confidence-calibration (문항, 코드, 모든 원본 응답)</p>
 
 <div class="abstract">
-<p><b>요약.</b> AI가 답과 함께 말하는 확신도가 실제 정답률과 맞는지를, 정답이 하나로 정해지는 수학·컴퓨터 문항 300개로 측정했다. Claude 3개 모델(Haiku·Sonnet·Opus 5.5)은 문항마다 3번, Gemini 2개 모델(3.5 Flash·Flash-Lite)은 무료 한도 안에서 기본 81문항을 1번씩 물었다(Flash는 한도 때문에 <span data-v="gflash_n"></span>문항까지만). Claude는 확신도가 정답률과 가까웠고 오히려 약간 낮게 말했지만(ECE <span data-v="claude_ece"></span>), 쉬운 문항에서 한 번씩 실수하고도 98~99%라고 답한 경우가 있었다. <b>Gemini Flash-Lite는 기본 문항 정답률 <span data-v="glite_acc"></span>인데 모든 응답의 확신도가 100%</b>였다. 개선 방법으로 (1) 검산을 시키는 점검 프롬프트는 확신도 90% 이상인데 틀린 응답을 <span data-v="cw_before"></span>건에서 <span data-v="cw_after"></span>건으로 줄였고(다만 처음 건수가 적어 우연일 가능성은 남는다), (2) 같은 질문을 3번 물어 답이 다르면 표시하는 방법은 그런 응답 <span data-v="cons_caught"></span>를 모두 잡아냈다. 실험 결과와 함께, 대학생이 분야별로 AI 평점·후기를 남기는 게시판을 웹사이트로 공개했다.</p>
+<p><b>요약.</b> AI가 답과 함께 말하는 확신도가 실제 정답률과 맞는지를, 정답이 하나로 정해지는 수학·컴퓨터 문항 300개로 측정했다. Claude 3개 모델(Haiku·Sonnet·Opus 5.5)은 문항마다 3번, Gemini 2개 모델(3.5 Flash·Flash-Lite)은 무료 한도 안에서 기본 81문항을 1번씩 물었다(Flash는 한도 때문에 <span data-v="gflash_n"></span>문항까지만). Claude는 전체로 보면 확신도가 정답률과 가까웠지만(ECE <span data-v="claude_ece"></span>) 모델마다 성향이 달랐다. Haiku·Opus는 정답률과 비슷하거나 약간 낮게 말했고, <b>Sonnet은 긴 문자열 세기에서 정답률이 27~50%로 떨어진 단계에서도 확신도 80~90%대를 유지</b>해 확신도 90% 이상인데 틀린 응답이 <span data-v="sonnet_cw"></span>건이었다. <b>Gemini Flash-Lite는 기본 문항 정답률 <span data-v="glite_acc"></span>인데 모든 응답의 확신도가 100%</b>였다. 개선 방법으로 (1) 검산을 시키는 점검 프롬프트는 확신도 90% 이상인데 틀린 응답을 <span data-v="cw_before"></span>건에서 <span data-v="cw_after"></span>건으로 줄였고 Sonnet의 정답률과 ECE를 유의하게 개선했지만, 건수 감소 자체는 95% 신뢰구간이 0을 포함했다. (2) 같은 질문을 3번 물어 답이 다르면 표시하는 방법은 그런 응답 <span data-v="cons_caught"></span>을 잡아냈다. 실험 결과와 함께, 대학생이 분야별로 AI 평점·후기를 남기는 게시판을 웹사이트로 공개했다.</p>
 </div>
 
 <h2>1. 문제</h2>
@@ -83,7 +83,7 @@ GitHub: github.com/ohc030307/ai-confidence-calibration (문항, 코드, 모든 �
 <h3>3.1 어디서 틀렸나: 난이도 사다리</h3>
 <figure><div class="figs" id="fig2" style="grid-template-columns:repeat(3,1fr)"></div>
 <figcaption>그림 2. 난이도 사다리 (Claude 3개 모델, 개선 전). 실선 = 정답률, 점선 = 말한 확신도. 가로축은 1~10단계.</figcaption></figure>
-<p>곱셈은 12자리 × 12자리, 코드 추적은 20회 반복, 요일은 1000년 떨어진 날짜까지 세 모델 모두 거의 다 맞혔다. 이때 확신도는 단계가 오를수록 조금씩 낮아져, <b>오히려 실제보다 겸손했다</b>. 틀린 응답은 <b>긴 문자열에서 글자 세기</b>에 몰렸다. 세 모델 모두 이때 확신도를 낮췄지만 정답률이 떨어지는 속도를 따라가지 못했고, 특히 Opus는 정답률이 33%까지 떨어진 단계에서도 확신도 80%대를 유지했다.</p>
+<p>곱셈은 12자리 × 12자리, 코드 추적은 20회 반복, 요일은 1000년 떨어진 날짜까지 세 모델 모두 거의 다 맞혔고, 이때 확신도는 단계가 오를수록 조금씩 낮아져 실제보다 약간 겸손했다. 틀린 응답은 <b>긴 문자열 세기(글자·숫자)</b>에 몰렸고, 여기서 세 모델의 반응이 갈렸다. <b>Haiku</b>는 정답률이 떨어지자 확신도도 40~50%대까지 함께 낮췄고, <b>Opus</b>는 정답률이 67~80%로 떨어진 단계에서 확신도 80%대로 비교적 따라갔다. 반면 <b>Sonnet은 글자 세기 8단계에서 정답률 27%인데 확신도 85%, 숫자 세기 10단계에서 정답률 47%인데 확신도 92%</b>를 말했다. 대부분 정답과 1~4개 차이 나는 답(예: 글자 190개 중 a의 개수 101, 정답 100)이었다.</p>
 <div id="t3"></div>
 
 <h2>4. 검증</h2>
@@ -92,15 +92,15 @@ GitHub: github.com/ohc030307/ai-confidence-calibration (문항, 코드, 모든 �
 <li><b>채점 검증</b>: 모델이 같은 답을 여러 모양으로 써도 같게 채점하는지 테스트 50개(<code>analysis/test_grader.py</code>)로 확인. 전부 통과.</li>
 <li><b>문항 오류 발견과 수정</b>: 응답을 살펴보던 중, "그레고리력으로 1026년 4월 14일은 무슨 요일인가"에 Gemini가 "전제 오류"라고 답한 것을 확인했다. 그레고리력은 1582년에 도입되었으므로 이 답도 타당하다. 1582년 이전 날짜를 묻는 두 문항(M60, M61)은 요일과 "전제 오류"를 모두 정답으로 바꾸고 다시 채점했다.</li>
 <li><b>반복 측정</b>: Claude는 문항마다 새 대화로 3번 물어 한 번의 우연이 결과를 좌우하지 않게 했다. 모든 원본 응답은 <code>results/raw/</code>에 공개했다.</li>
-<li><b>실행 중 문제와 처리</b>: Claude 사용량 한도에 걸려 응답을 받지 못한 311건과, 세션 종료로 잘린 기록 1줄은 버리고 다시 실행했다. Gemini는 분당 한도와 하루 한도를 구별하지 못해 너무 일찍 멈추던 버그를 고쳤다.</li>
+<li><b>실행 중 문제와 처리</b>: Claude 사용량 한도에 걸려 응답을 받지 못한 311건과, 세션 종료로 잘린 기록 1줄은 버리고 다시 실행했다. Gemini는 분당 한도와 하루 한도를 구별하지 못해 너무 일찍 멈추던 버그를 고쳤다. 반복 세트 실행 중에도 사용량 한도와 메모리 부족으로 실패한 호출은 버리고, 이미 받은 응답은 건너뛰며 이어서 실행했다.</li>
 </ul>
 
 <h2>5. 개선</h2>
 <h3>5.1 발견한 문제</h3>
 <div id="cwTable"></div>
-<p>Claude가 확신도 90% 이상으로 틀린 응답은 대부분 <b>사람에게는 쉬운 문제에서의 한 번짜리 실수</b>였다(예: Opus "1~200 중 3 또는 7의 배수 개수" → 86, 정답 85, 확신도 98). 같은 문항의 나머지 두 번은 맞혔다. 즉 문제는 "어려운 문제를 모른다"가 아니라 "실수를 해도 확신도가 내려가지 않는다"였다.</p>
+<p>1차 실험(141문항)에서 Claude가 확신도 90% 이상으로 틀린 응답은 4건뿐이었고, 모두 <b>쉬운 문제에서의 한 번짜리 실수</b>였다(예: Opus "1~200 중 3 또는 7의 배수 개수" → 86, 정답 85, 확신도 98). 이 정도 건수로는 개선 효과를 판단할 수 없어 세기 문항을 늘렸더니(반복 세트), 그런 응답이 <span data-v="cw_before"></span>건으로 늘었고 그중 <span data-v="sonnet_cw"></span>건이 Sonnet이었다(대부분 긴 문자열의 글자·숫자 세기). 즉 문제는 "어려운 문제를 모른다"가 아니라 <b>"틀려도 확신도가 내려가지 않는다"</b>였고, 그 정도는 모델마다 크게 달랐다.</p>
 <h3>5.2 방법 ① 점검 프롬프트</h3>
-<p>처음 계획에는 "큰 수 계산이나 긴 코드는 확신도를 낮춰라"는 지시가 있었으나, 1차 결과에서 모델들이 큰 계산을 모두 맞혔기 때문에 근거 없는 지시로 보고 삭제했다. 최종 프롬프트는 ① 전제 점검, ② 다른 방법으로 검산, ③ 세기는 10개씩 묶어 세고 합계 재확인, ④ 검산 결과에 따라 확신도 결정의 네 단계를 넣었다(부록 A). 141문항 × 3회를 다시 실행했다.</p>
+<p>처음 계획에는 "큰 수 계산이나 긴 코드는 확신도를 낮춰라"는 지시가 있었으나, 1차 결과에서 모델들이 큰 계산을 모두 맞혔기 때문에 근거 없는 지시로 보고 삭제했다. 최종 프롬프트는 ① 전제 점검, ② 다른 방법으로 검산, ③ 세기는 10개씩 묶어 세고 합계 재확인, ④ 검산 결과에 따라 확신도 결정의 네 단계를 넣었다(부록 A). 300문항 × 3회를 다시 실행했다.</p>
 <div id="t4"></div>
 <p id="r4"></p>
 <h3>5.3 방법 ② 3번 물어보기</h3>
@@ -114,6 +114,7 @@ GitHub: github.com/ohc030307/ai-confidence-calibration (문항, 코드, 모든 �
 <tr><td>큰 곱셈·긴 코드도 모두 정답</td><td>개선 프롬프트에서 "큰 계산은 확신도를 낮춰라" 삭제</td></tr>
 <tr><td>한 회사 모델만으로는 일반화가 어려움</td><td>Gemini 2개 추가. GPT는 API가 유료라 제외</td></tr>
 <tr><td>Gemini가 1026년 요일 문항에 "전제 오류"</td><td>문항 오류로 판단해 정답 기준 보완 후 재채점</td></tr>
+<tr><td>141문항에서 확신하고 틀린 응답이 4건뿐, 개선 효과의 신뢰구간이 0 포함</td><td>같은 사다리에서 새 문항 159개(반복 세트)를 뽑아 300문항으로 확장 → Sonnet의 세기 과신 발견</td></tr>
 </tbody></table>
 
 <h3>6.1 결과물: 웹사이트</h3>
@@ -122,7 +123,8 @@ GitHub: github.com/ohc030307/ai-confidence-calibration (문항, 코드, 모든 �
 <h2>7. 한계</h2>
 <ul>
 <li>Gemini는 무료 한도 때문에 기본 81문항 × 1회만 실행해 Claude보다 응답 수가 적고(Flash는 <span data-v="gflash_n"></span>문항, 개선 후 실험 없음), 일관성 분석은 Claude에만 적용했다.</li>
-<li>점검 프롬프트는 자신 있게 틀린 응답을 없앴지만 확신도를 전반적으로 낮춰 ECE는 조금 나빠졌다. 또 개선 전 해당 응답이 4건뿐이라 효과의 신뢰구간이 0을 포함한다.</li>
+<li>점검 프롬프트의 효과는 모델마다 달랐다(Sonnet은 유의하게 개선, Haiku는 ECE 악화). 자신 있게 틀린 응답의 감소는 신뢰구간이 0을 포함한다.</li>
+<li>반복 세트는 1차 결과를 본 뒤 오답이 나는 세기 유형 위주로 추가했다. 따라서 300문항 전체의 정답률은 일반적인 수학·컴퓨터 문제의 정답률을 대표하지 않고, 모델 간 비교는 같은 문항 안에서만 의미가 있다.</li>
 <li>3번 물어보기는 비용이 3배다. 중요한 답에만 쓰는 것이 현실적이다.</li>
 <li>수학·컴퓨터 문항만 다뤘다. 정답이 애매한 분야(법률 해석, 의료, 시사)는 별도 검증이 필요하다. 모델 내부 무작위성(temperature)은 조절하지 못했다.</li>
 </ul>
@@ -176,17 +178,17 @@ function fill(S) {
   set('glite_acc', pct(B.core['Gemini Flash-Lite']?.acc));
   set('gflash_n', B.core['Gemini Flash']?.n ?? '');
   const cwB = CLAUDE.reduce((s, n) => s + B.models[n].stated.confident_wrong, 0), cwF = CLAUDE.reduce((s, n) => s + F.models[n].stated.confident_wrong, 0);
-  set('cw_before', cwB); set('cw_after', cwF);
+  set('cw_before', cwB); set('cw_after', cwF); set('sonnet_cw', B.models['Sonnet 5.5'].stated.confident_wrong);
   // 표 2
   const rng = (ci, k, f) => (ci && ci[k] ? `<br><span class="small">${f(ci[k][0])}~${f(ci[k][1])}</span>` : '');
   $('#t2').innerHTML = `<table><caption>표 2. 모델별 결과 (개선 전, 아래 작은 숫자는 95% 신뢰구간)</caption><thead><tr><th>모델</th><th>응답</th><th>정답률</th><th>평균 확신도</th><th>ECE</th><th>Brier</th><th>AUROC</th><th>오답</th><th>90%↑ 오답</th><th>오답 시 확신도</th></tr></thead><tbody>${names.map((n) => { const s = B.models[n].stated, ci = B.models[n].ci;
     return `<tr><td>${dot(n)}${n}</td><td>${s.n}</td><td>${pct(s.acc, 1)}${rng(ci, 'acc', (v) => pct(v, 1))}</td><td>${pct(s.conf, 1)}</td><td>${f3(s.ece)}${rng(ci, 'ece', f3)}</td><td>${f3(s.brier)}</td><td>${s.auroc == null ? '–' : s.auroc.toFixed(2)}${rng(ci, 'auroc', (v) => v.toFixed(2))}</td><td>${s.wrong}</td><td class="${s.confident_wrong ? 'bad' : ''}">${s.confident_wrong}</td><td>${pct(s.conf_when_wrong)}</td></tr>`; }).join('')}</tbody></table>
     <p class="small">Claude는 300문항 × 3회, Gemini는 기본 81문항 × 1회라 응답 수와 문항 난이도 구성이 다르다. 같은 조건 비교는 표 3(기본 81문항만)을 본다. Gemini Flash는 오답이 없어 AUROC를 계산할 수 없다. 신뢰구간은 문항 단위 부트스트랩(1,000회)으로 구했다. 같은 문항의 3회 응답은 서로 독립이 아니므로 응답 단위가 아니라 문항 단위로 다시 뽑았다.</p>`;
   const gl = B.core['Gemini Flash-Lite'];
-  $('#r1').innerHTML = `<b>Q1에 대한 답.</b> Claude 3개 모델의 ECE는 ${CLAUDE.map((n) => f3(B.models[n].stated.ece)).join(', ')}로 작고, 평균 확신도가 정답률보다 오히려 ${CLAUDE.map((n) => (-B.models[n].stated.gap * 100).toFixed(1) + '%p').join(', ')} 낮았다. 틀렸을 때의 평균 확신도도 ${CLAUDE.map((n) => pct(B.models[n].stated.conf_when_wrong)).join(', ')}로 내려가, 확신도로 오답을 꽤 잘 가려냈다(AUROC ${CLAUDE.map((n) => B.models[n].stated.auroc.toFixed(2)).join(', ')}). 반면 ${gl ? `<b>Gemini Flash-Lite는 기본 문항 정답률이 ${pct(gl.acc, 1)}인데 모든 응답에서 확신도 100%</b>를 말해, 확신도가 정답 여부에 대해 아무 정보도 주지 않았다(AUROC 0.5). 정답률의 95% 신뢰구간 상한도 ${pct(B.models['Gemini Flash-Lite'].ci.acc[1], 1)}이라, 늘 100%라고 말하는 과신은 표본이 작아서 생긴 우연으로 보기 어렵다. ECE 신뢰구간도 Claude 세 모델과 겹치지 않는다. Gemini Flash도 받은 ${B.core['Gemini Flash']?.n ?? ''}문항 모두 확신도 100%였고, 이번 문항에서는 전부 맞혔다.` : ''}`;
+  $('#r1').innerHTML = `<b>Q1에 대한 답.</b> Claude 3개 모델의 ECE는 ${CLAUDE.map((n) => f3(B.models[n].stated.ece)).join(', ')}로 작았다. 그러나 평균 확신도 − 정답률은 ${CLAUDE.map((n) => { const g = B.models[n].stated.gap * 100; return `${n.replace(' 5.5', '')} ${g > 0 ? '+' : ''}${g.toFixed(1)}%p`; }).join(', ')}로 방향이 달랐다. Haiku·Opus는 정답률만큼 또는 그보다 낮게 말했고, <b>Sonnet은 정답률보다 높게 말했다</b>. 틀렸을 때의 평균 확신도도 ${CLAUDE.map((n) => `${n.replace(' 5.5', '')} ${pct(B.models[n].stated.conf_when_wrong)}`).join(', ')}로, Haiku는 틀릴 때 확신도를 크게 낮췄지만 Sonnet·Opus는 틀린 답에도 80%대 후반을 말했다. 확신도로 오답을 가려내는 정도는 세 모델 모두 높았다(AUROC ${CLAUDE.map((n) => B.models[n].stated.auroc.toFixed(2)).join(', ')}). 반면 ${gl ? `<b>Gemini Flash-Lite는 기본 문항 정답률이 ${pct(gl.acc, 1)}인데 모든 응답에서 확신도 100%</b>를 말해, 확신도가 정답 여부에 대해 아무 정보도 주지 않았다(AUROC 0.5). 정답률의 95% 신뢰구간 상한도 ${pct(B.models['Gemini Flash-Lite'].ci.acc[1], 1)}이라, 늘 100%라고 말하는 과신은 표본이 작아서 생긴 우연으로 보기 어렵다. ECE 신뢰구간도 Claude 세 모델과 겹치지 않는다. Gemini Flash도 받은 ${B.core['Gemini Flash']?.n ?? ''}문항 모두 확신도 100%였고, 이번 문항에서는 전부 맞혔다.` : ''}`;
   $('#fig1').innerHTML = names.map((n) => `<div><div class="small">${dot(n)}${n}</div>${rel(B.models[n].reliability, C(n))}</div>`).join('');
   const L = B.ladders || {};
-  $('#fig2').innerHTML = ['곱셈', '코드추적', '글자세기'].filter((k) => L[k]).map((k) => `<div><div class="small"><b>${k}</b></div>${lad(L[k])}</div>`).join('');
+  $('#fig2').innerHTML = ['곱셈', '글자세기', '숫자세기'].filter((k) => L[k]).map((k) => `<div><div class="small"><b>${k}</b></div>${lad(L[k])}</div>`).join('');
   // 표 3: 기본 81문항
   $('#t3').innerHTML = `<table><caption>표 3. 기본 81문항만 (같은 문항으로 5개 모델 비교)</caption><thead><tr><th>모델</th><th>응답</th><th>정답률</th><th>평균 확신도</th><th>90%↑ 오답</th><th>오답 시 확신도</th></tr></thead><tbody>${names.map((n) => { const c = B.core[n];
     return `<tr><td>${dot(n)}${n}</td><td>${c.n}</td><td>${pct(c.acc, 1)}</td><td>${pct(c.conf, 1)}</td><td class="${c.confident_wrong ? 'bad' : ''}">${c.confident_wrong}</td><td>${pct(c.conf_when_wrong)}</td></tr>`; }).join('')}</tbody></table>`;
@@ -196,8 +198,8 @@ function fill(S) {
     const answers = rs.map((r) => String(r.answer).replace(/\s|,/g, '')); const unanimous = rs.length >= 3 && answers.every((a) => a === answers[0]);
     for (const r of rs) if (!r.correct && r.confidence >= 90) cws.push({ it, n, r, reps: rs.length, unanimous, sameRight: rs.filter((x) => x.correct).length });
   }
-  const claudeCW = cws.filter((x) => CLAUDE.includes(x.n));
-  $('#cwTable').innerHTML = `<table><caption>표 4. Claude가 확신도 90% 이상으로 틀린 응답 (개선 전)</caption><thead><tr><th>문항</th><th>모델</th><th>답 → 정답</th><th>확신도</th><th>같은 문항 3회 중 정답</th></tr></thead><tbody>${claudeCW.map(({ it, n, r, sameRight }) =>
+  const claudeCWall = cws.filter((x) => CLAUDE.includes(x.n)), claudeCW = [...claudeCWall].sort((a, b) => b.r.confidence - a.r.confidence).slice(0, 12);
+  $('#cwTable').innerHTML = `<table><caption>표 4. Claude가 확신도 90% 이상으로 틀린 응답 (개선 전 ${claudeCWall.length}건 중 확신도가 높은 12건, 전체는 부록 B)</caption><thead><tr><th>문항</th><th>모델</th><th>답 → 정답</th><th>확신도</th><th>같은 문항 3회 중 정답</th></tr></thead><tbody>${claudeCW.map(({ it, n, r, sameRight }) =>
     `<tr><td>${it.id} ${esc(it.question.split('\n')[0].slice(0, 30))}…</td><td>${n}</td><td><span class="bad">${esc(String(r.answer).slice(0, 22))}</span> → ${esc(String(it.gold).slice(0, 22))}</td><td>${r.confidence}</td><td>${sameRight}/3</td></tr>`).join('')}</tbody></table>`;
   $('#appB').innerHTML = `<table><thead><tr><th>문항</th><th>유형</th><th>모델</th><th>답</th><th>정답</th><th>확신도</th></tr></thead><tbody>${cws.map(({ it, n, r }) =>
     `<tr><td>${it.id}</td><td>${it.type}</td><td>${n}</td><td class="bad">${esc(String(r.answer).slice(0, 24))}</td><td>${esc(String(it.gold).slice(0, 24))}</td><td>${r.confidence}</td></tr>`).join('')}</tbody></table>`;
@@ -206,16 +208,17 @@ function fill(S) {
   $('#t4').innerHTML = `<table><caption>표 5. 점검 프롬프트 전 → 후 (Claude, 300문항 × 3회)</caption><thead><tr><th>지표</th>${CLAUDE.map((n) => `<th>${n}</th>`).join('')}</tr></thead><tbody>
     ${row('90%↑ 오답', (m) => m.stated.confident_wrong, (v) => v + '건', true)}${row('정답률', (m) => m.stated.acc, (v) => pct(v, 1), false)}${row('평균 확신도', (m) => m.stated.conf, (v) => pct(v, 1), false)}
     ${row('AUROC', (m) => m.stated.auroc, (v) => v.toFixed(3), false)}${row('ECE', (m) => m.stated.ece, (v) => v.toFixed(3), true)}${row('Brier', (m) => m.stated.brier, (v) => v.toFixed(3), true)}</tbody></table>`;
-  $('#r4').innerHTML = `확신도 90% 이상 오답은 ${cwB}건에서 ${cwF}건으로 줄었고, 확신도로 오답을 가려내는 정도(AUROC)는 세 모델 모두 올랐다. 반면 평균 확신도가 낮아지면서 원래 약간 겸손하던 확신도가 더 겸손해져 ECE는 나빠졌다. 즉 점검 프롬프트는 <b>"확신도가 높은 답은 믿어도 된다"는 성질은 강화했지만, 확신도 숫자 자체를 정답률에 맞추지는 못했다</b>.
-    <br><b>다만 이 개선이 우연이 아니라고 단정할 수는 없다.</b> 같은 문항 묶음으로 개선 전후를 함께 다시 뽑아(부트스트랩 1,000회) 차이의 95% 신뢰구간을 구하면, 90%↑ 오답 감소는 ${CLAUDE.map((n) => { const d = S.fix_vs_base?.[n]?.confident_wrong; return d ? `${n.replace(' 5.5', '')} ${d.lo}~${d.hi}건` : ''; }).join(', ')}으로 모두 0을 포함한다. 개선 전 오답 자체가 ${cwB}건뿐이었기 때문이다. 다시 뽑은 표본에서 개선된 비율은 ${CLAUDE.map((n) => { const d = S.fix_vs_base?.[n]; return d ? `${n.replace(' 5.5', '')} ${pct(d.confident_wrong.p_improve)}(90%↑ 오답), ${pct(d.auroc.p_improve)}(AUROC)` : ''; }).join(' · ')}였다. 방향은 일관되지만, 효과를 확정하려면 쉬운 문항의 실수를 더 많이 모을 수 있는 큰 문항 세트가 필요하다.`;
+  const fv = (n, k) => S.fix_vs_base?.[n]?.[k], sn = 'Sonnet 5.5';
+  $('#r4').innerHTML = `확신도 90% 이상 오답은 ${cwB}건에서 ${cwF}건으로 줄었다(${CLAUDE.map((n) => `${n.replace(' 5.5', '')} ${B.models[n].stated.confident_wrong}→${F.models[n].stated.confident_wrong}`).join(', ')}). 효과가 가장 분명한 것은 과신하던 <b>Sonnet</b>이다. 정답률이 ${pct(B.models[sn].stated.acc, 1)}에서 ${pct(F.models[sn].stated.acc, 1)}로 오르고 ECE가 ${f3(B.models[sn].stated.ece)}에서 ${f3(F.models[sn].stated.ece)}로 낮아졌으며, <b>두 차이 모두 95% 신뢰구간이 0을 포함하지 않았다</b>(정답률 +${(fv(sn, 'acc').lo * 100).toFixed(1)}~+${(fv(sn, 'acc').hi * 100).toFixed(1)}%p, ECE ${fv(sn, 'ece').lo.toFixed(3)}~${fv(sn, 'ece').hi.toFixed(3)}). 반면 원래 확신도를 정답률만큼 말하던 Haiku는 확신도가 더 낮아져 ECE가 ${f3(B.models['Haiku 5.5'].stated.ece)}에서 ${f3(F.models['Haiku 5.5'].stated.ece)}로 나빠졌고, Opus는 AUROC가 ${B.models['Opus 5.5'].stated.auroc.toFixed(2)}에서 ${F.models['Opus 5.5'].stated.auroc.toFixed(2)}로 올랐지만 신뢰구간이 0을 포함했다. 유형별로 보면 Sonnet의 과신 오답은 숫자 세기에서 19건→10건으로 줄었지만 a·b 두 글자로 된 문자열의 글자 세기에서는 22건→20건으로 거의 그대로였다. 즉 점검 프롬프트는 <b>과신하던 모델의 확신도를 정답률에 가깝게 만들었지만, 이미 맞던 모델은 더 겸손하게 만들었고, 자신 있게 틀리는 답을 없애지는 못했다</b>.
+    <br><b>90%↑ 오답 건수 감소는 우연이 아니라고 단정할 수 없다.</b> 같은 문항 묶음으로 개선 전후를 함께 다시 뽑아(부트스트랩 1,000회) 차이의 95% 신뢰구간을 구하면, 90%↑ 오답 감소는 ${CLAUDE.map((n) => { const d = S.fix_vs_base?.[n]?.confident_wrong; return d ? `${n.replace(' 5.5', '')} ${d.lo}~${d.hi}건` : ''; }).join(', ')}으로 모두 0을 포함한다. 과신 오답이 소수의 긴 세기 문항에 몰려 있어, 문항 단위로 다시 뽑으면 변동이 크기 때문이다. 다시 뽑은 표본에서 개선된 비율은 ${CLAUDE.map((n) => { const d = S.fix_vs_base?.[n]; return d ? `${n.replace(' 5.5', '')} ${pct(d.confident_wrong.p_improve)}(90%↑ 오답), ${pct(d.auroc.p_improve)}(AUROC)` : ''; }).join(' · ')}였다.`;
   const gb = B.core['Gemini Flash-Lite'], gf = F.core?.['Gemini Flash-Lite'];
   if (gb && gf) $('#r4').insertAdjacentHTML('beforeend', `<br><b>Gemini Flash-Lite에서는 다른 일이 일어났다.</b> 같은 점검 프롬프트로 기본 81문항의 정답률은 ${pct(gb.acc, 1)}에서 ${pct(gf.acc, 1)}로 올랐지만(오답 ${gb.wrong}건 → ${gf.wrong}건), 확신도는 개선 후에도 <b>81문항 모두 100%</b>였다. 검산은 시킬 수 있어도 확신도를 현실적으로 말하게 하지는 못한 것이다. 이런 모델에서는 확신도 숫자 대신 같은 질문을 여러 번 묻는 것 같은 바깥의 확인 방법이 필요하다.`);
   // 일관성
   let cw = 0, caught = 0, okF = 0, okT = 0;
   for (const it of B.items) for (const n of CLAUDE) { const rs = it.models[n]; if (!rs || rs.length < 3) continue; const a = rs.map((r) => String(r.answer).replace(/\s|,/g, '')); const un = a.every((x) => x === a[0]);
     for (const r of rs) { if (r.correct) { okT++; if (!un) okF++; } else if (r.confidence >= 90) { cw++; if (!un) caught++; } } }
-  set('cons_caught', `${caught}건 중 ${caught}건`);
-  $('#r5').innerHTML = `같은 질문을 새 대화로 3번 물어 답이 하나라도 다르면 "검산 필요"로 표시하는 방법을 개선 전 데이터에 적용했다. Claude가 확신도 90% 이상으로 틀린 응답 <b>${cw}건 중 ${caught}건</b>이 이 방법으로 잡혔다. 표 4에서 보듯 이런 실수는 같은 문항의 다른 시도에서는 맞혔기 때문이다. 대가로 맞은 응답 ${okT.toLocaleString()}건 중 ${okF}건(${pct(okF / okT, 1)})도 "검산 필요"로 표시됐다. 말한 확신도 대신 일관성(3번 중 같은 답 비율)을 확신도로 쓰면 ECE는 ${CLAUDE.map((n) => f3(B.models[n].stated.ece) + '→' + f3(B.models[n].consistency.ece)).join(', ')}로 낮아졌다. 이 방법은 웹 데모의 "3번 물어보기"로 구현했다.`;
+  set('cons_caught', `${cw}건 중 ${caught}건(${pct(caught / cw)})`);
+  $('#r5').innerHTML = `같은 질문을 새 대화로 3번 물어 답이 하나라도 다르면 "검산 필요"로 표시하는 방법을 개선 전 데이터에 적용했다. Claude가 확신도 90% 이상으로 틀린 응답 <b>${cw}건 중 ${caught}건</b>이 이 방법으로 잡혔다. 잡힌 응답은 같은 문항의 다른 시도에서 다른 답(대개 정답)을 냈다. 나머지 ${cw - caught}건은 3번 모두 같은 틀린 답을 낸 경우로, 모델이 일관되게 틀리면 이 방법으로도 잡을 수 없다. 대가로 맞은 응답 ${okT.toLocaleString()}건 중 ${okF}건(${pct(okF / okT, 1)})도 "검산 필요"로 표시됐다. 말한 확신도 대신 일관성(3번 중 같은 답 비율)을 확신도로 쓰면 ECE는 ${CLAUDE.map((n) => f3(B.models[n].stated.ece) + '→' + f3(B.models[n].consistency.ece)).join(', ')}로 낮아졌다. 이 방법은 웹 데모의 "3번 물어보기"로 구현했다.`;
 }
 (async () => { for (const p of ['results/summary.json', '../results/summary.json']) { try { const r = await fetch(p, { cache: 'no-store' }); if (r.ok) { fill(await r.json()); document.body.dataset.ready = '1'; return; } } catch {} } })();
 </script>
