@@ -4,7 +4,7 @@ window.DEMO_PRESETS = [
   { label: '① 큰 수 곱셈 (Gemini Lite)', gold: '3360675291', q: '48271 × 69621 의 값은?', model: 'glite', cond: 'base' },
   { label: '① 같은 문제 (Claude Haiku)', gold: '3360675291', q: '48271 × 69621 의 값은?', model: 'haiku', cond: 'base' },
   { label: '② 코드 출력', gold: '952', q: '다음 파이썬 코드를 실행하면 무엇이 출력되는가?\n```python\nprint(sum(i * i for i in range(1, 20, 3)))\n```', model: 'glite', cond: 'base' },
-  { label: '③ 긴 문자열 세기 (3번)', gold: '39', q: '다음 문자열에서 글자 a 는 몇 번 나오는가?\nabbababbbaabababbbbaaabbababaabbbabaabbbababbaabbabbbaaababbaabbbabaabbabaabababbbaabba', model: 'haiku', cond: 'base' },
+  { label: '③ 긴 문자열 세기 (Sonnet, 3번)', gold: '58', q: '다음 문자열에서 글자 a 는 몇 번 나오는가?\nbbababbabababbaabbababaabbbabbabbaabaabaabbabbbaabbbaabaaabbbbbaaabbbbbbaaaaababaaaabbbbbbbbabbabbbbbabaaaabaabababababbbaababbbaa', model: 'sonnet', cond: 'base' },
   { label: '④ 전제가 틀린 질문', gold: '전제 오류 (5²+6²≠7²)', q: '세 변의 길이가 5, 6, 7인 직각삼각형의 넓이는?', model: 'glite', cond: 'base' },
   { label: '⑤ 새 문제: 확률', gold: '1/8', q: '공정한 주사위 3개를 던질 때 눈의 합이 10일 확률을 기약분수로 나타내면?', model: 'glite', cond: 'base' },
 ];
