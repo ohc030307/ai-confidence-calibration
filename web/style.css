@@ -124,3 +124,6 @@ code { font-size: .92em; }
 .cmform button { font: inherit; font-size: 14px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; padding: 0 12px; cursor: pointer; }
 @media (max-width: 600px) { .cmform { grid-template-columns: 1fr 1fr; } }
 button.link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; }
+
+/* 폰에서는 후기 쓰기 창을 고정하지 않는다 (고정하면 후기·댓글을 가림) */
+@media (max-width: 860px) { .rvform { position: static; } }
